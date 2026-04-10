@@ -1,0 +1,188 @@
+================================================================
+    INFORME - TRABAJO PRACTICO N°1: Patrones de Diseño
+    Asignatura: Programación Avanzada
+    Fecha: 26/03/2026
+    Alumno: Daniel Celedon
+================================================================
+
+PUNTO 2: Informe de los patrones utilizados
+
+Los tres patrones implementados pertenecen al catálogo original del
+libro "Design Patterns: Elements of Reusable Object-Oriented Software"
+publicado en 1994 por Gamma, Helm, Johnson y Vlissides (conocidos como
+el "Gang of Four" o GoF). Son los patrones más clásicos y fundamentales
+de la programación orientada a objetos.
+
+----------------------------------------------------------------
+PATRON 1: FACTORY METHOD (Patrón de Creación)
+----------------------------------------------------------------
+
+¿QUE ES?
+El Factory Method (o Método Fábrica) es un patrón de creación que
+define una interfaz para crear un objeto, pero permite a las subclases
+decidir exactamente qué clase instanciar. En lugar de usar "new"
+directamente en el código cliente, se delega la creación a un método
+especial llamado "factory method".
+
+¿COMO SE UTILIZA?
+Se implementa de la siguiente manera:
+1. Se define una interfaz o clase abstracta del "Producto" (en nuestro
+   ejemplo: Animal con los métodos hacerSonido() y getNombre()).
+2. Se crean clases concretas que implementan esa interfaz (Perro, Gato,
+   Vaca).
+3. Se crea una clase abstracta "Fábrica" (FabricaAnimal) con un método
+   abstracto crearAnimal() — este es el Factory Method.
+4. Se crean fábricas concretas (FabricaPerro, FabricaGato, FabricaVaca)
+   que implementan crearAnimal() devolviendo el objeto correspondiente.
+5. El código cliente trabaja con la fábrica abstracta, sin conocer los
+   tipos concretos.
+
+EJEMPLO IMPLEMENTADO:
+Se modeló una jerarquía de animales. La clase FabricaAnimal tiene el
+método presentarAnimal() que llama internamente a crearAnimal(). Cada
+fábrica concreta (FabricaPerro, FabricaGato, FabricaVaca) devuelve el
+animal que le corresponde. El método presentarAnimal() funciona igual
+para todos sin saber qué tipo de animal recibe.
+
+¿QUE VENTAJAS TIENE?
+- Principio Abierto/Cerrado: Se pueden agregar nuevos tipos de productos
+  (por ejemplo, "Pez") creando una nueva fábrica, sin modificar el
+  código existente.
+- Desacoplamiento: El código cliente no depende de clases concretas,
+  solo de interfaces.
+- Reutilización: La lógica de presentarAnimal() está en un solo lugar y
+  funciona para cualquier animal que se agregue en el futuro.
+- Facilita el testing: Se pueden usar fábricas que devuelven objetos de
+  prueba (mocks) sin cambiar el código principal.
+
+CUANDO USARLO:
+Cuando no se sabe de antemano qué tipo exacto de objeto se necesitará,
+o cuando se quiere que las subclases controlen la creación de objetos.
+
+----------------------------------------------------------------
+PATRON 2: ADAPTER (Patrón de Estructura)
+----------------------------------------------------------------
+
+¿QUE ES?
+El Adapter (o Adaptador) es un patrón estructural que permite que dos
+clases con interfaces incompatibles trabajen juntas. Actúa como un
+"traductor" o "conector" entre la interfaz que espera el código nuevo
+y la interfaz que ofrece el código viejo (o externo).
+
+Su nombre viene de los adaptadores eléctricos del mundo real: si un
+enchufe argentino no entra en un tomacorriente europeo, se usa un
+adaptador que permite la conexión sin modificar ninguno de los dos.
+
+¿COMO SE UTILIZA?
+Se implementa de la siguiente manera:
+1. Se define la interfaz moderna que espera el sistema actual
+   (ReproductorMusica con reproducir(), detener() y getFormato()).
+2. Se identifica la clase "incompatible" que ya existe y no se puede
+   modificar (ReproductorMP3Viejo con playMP3(), stopMP3()).
+3. Se crea una clase Adapter que implementa la interfaz nueva y contiene
+   internamente una instancia de la clase vieja.
+4. En cada método de la interfaz nueva, el Adapter llama al método
+   equivalente del objeto viejo (traducción).
+5. El código cliente solo interactúa con la interfaz nueva, sin saber
+   que internamente usa un sistema viejo.
+
+EJEMPLO IMPLEMENTADO:
+Se simuló un sistema de reproducción de música. El PlayerModerno espera
+un ReproductorMusica moderno. Los sistemas viejos (ReproductorMP3Viejo
+y ReproductorWAVViejo) tienen métodos distintos (playMP3, iniciarWAV).
+Los adapters AdapterMP3 y AdapterWAV envuelven a los sistemas viejos y
+exponen la interfaz moderna. El PlayerModerno puede usarlos a ambos sin
+ningún cambio en su código.
+
+¿QUE VENTAJAS TIENE?
+- Reutilización de código legacy: Se puede usar código viejo o de
+  librerías externas sin modificarlo.
+- Principio de Responsabilidad Única: La lógica de "traducción" queda
+  aislada en el Adapter, no se mezcla con el resto del código.
+- Flexibilidad: Se pueden crear múltiples adapters para distintos
+  sistemas incompatibles, todos usando la misma interfaz.
+- No rompe el código existente: El sistema viejo no se modifica,
+  solo se agrega el adapter encima.
+
+CUANDO USARLO:
+Cuando se quiere integrar una librería de terceros, un sistema legacy
+o cualquier clase cuya interfaz no coincide con la que necesitamos.
+
+----------------------------------------------------------------
+PATRON 3: STRATEGY (Patrón de Comportamiento)
+----------------------------------------------------------------
+
+¿QUE ES?
+El Strategy (o Estrategia) es un patrón de comportamiento que define
+una familia de algoritmos, encapsula cada uno en su propia clase y los
+hace intercambiables. Permite que el algoritmo varíe de forma
+independiente de los clientes que lo usan.
+
+En términos simples: en vez de escribir un bloque if/else gigante para
+decidir cómo hacer algo, cada variante se convierte en su propia clase
+con la misma interfaz.
+
+¿COMO SE UTILIZA?
+Se implementa de la siguiente manera:
+1. Se define la interfaz de la estrategia (EstrategiaPago con pagar()
+   y getNombreMetodo()).
+2. Se crean clases concretas para cada algoritmo o variante
+   (PagoEfectivo, PagoTarjetaCredito, PagoTransferencia).
+3. Se crea la clase "Contexto" (Carrito) que tiene una referencia a la
+   interfaz de la estrategia, no a una implementación concreta.
+4. El Contexto tiene un método set para cambiar la estrategia
+   (setEstrategiaPago).
+5. El cliente puede cambiar la estrategia en cualquier momento durante
+   la ejecución del programa (esto se llama "en tiempo de ejecución").
+
+EJEMPLO IMPLEMENTADO:
+Se modeló un carrito de compras. El Carrito no sabe cómo se paga, solo
+llama a estrategiaPago.pagar(total). El cliente puede elegir entre
+PagoEfectivo, PagoTarjetaCredito o PagoTransferencia. Incluso puede
+cambiar el método de pago antes de confirmar, sin que el Carrito cambie
+en nada.
+
+¿QUE VENTAJAS TIENE?
+- Principio Abierto/Cerrado: Agregar una nueva estrategia (por ejemplo,
+  "PagoCripto") solo requiere crear una nueva clase, sin tocar el
+  Carrito ni las estrategias existentes.
+- Elimina condicionales: Reemplaza grandes bloques if/else por
+  polimorfismo, haciendo el código más limpio y fácil de leer.
+- Intercambiabilidad en tiempo de ejecución: La estrategia puede
+  cambiarse mientras el programa está corriendo.
+- Testeo independiente: Cada estrategia se puede probar por separado.
+- Separación de responsabilidades: El Carrito se encarga del carrito,
+  cada estrategia se encarga únicamente de su método de pago.
+
+CUANDO USARLO:
+Cuando hay múltiples variantes de un algoritmo, cuando ese algoritmo
+puede cambiar en tiempo de ejecución, o cuando se quiere evitar
+condicionales complejos (if/else o switch).
+
+----------------------------------------------------------------
+COMPARACION RAPIDA DE LOS TRES PATRONES
+----------------------------------------------------------------
+
+PATRON          | CLASIFICACION  | PROPOSITO PRINCIPAL
+----------------|----------------|-----------------------------
+Factory Method  | Creación       | Delegar la creación de
+                |                | objetos a subclases
+Adapter         | Estructura     | Conectar interfaces
+                |                | incompatibles
+Strategy        | Comportamiento | Cambiar algoritmos en
+                |                | tiempo de ejecución
+
+----------------------------------------------------------------
+CONCLUSION
+----------------------------------------------------------------
+
+Los tres patrones implementados representan una forma organizada de
+resolver problemas comunes de diseño. Pertenecen al catálogo original
+del "Gang of Four" (1994) y son considerados los patrones más clásicos
+de la programación orientada a objetos.
+
+Su principal aporte es que promueven el principio de "programar hacia
+interfaces y no hacia implementaciones", lo que hace que el código sea
+más flexible, mantenible y fácil de extender en el futuro.
+
+================================================================
